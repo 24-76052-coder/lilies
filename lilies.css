@@ -1,0 +1,334 @@
+html,
+  body {
+    margin: 0;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+  }
+
+  canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  #signature {
+    position: fixed;
+    left: max(clamp(16px, 3vw, 42px), env(safe-area-inset-left));
+    top: 50%;
+    transform: translateY(-50%);
+    width: clamp(96px, 12.5vw, 182px);
+    height: auto;
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 0 9px rgba(198, 152, 255, 0.42))
+            drop-shadow(0 0 24px rgba(140, 80, 220, 0.26));
+    will-change: opacity;
+  }
+
+  @media (max-aspect-ratio: 1 / 1) {
+    #signature {
+      top: auto;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      transform: none;
+      width: clamp(88px, 23vw, 130px);
+    }
+  }
+
+  /* ----------------------------- Invitation ----------------------------- */
+
+  .invite {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(18px, 4vh, 44px) clamp(16px, 4vw, 44px);
+    overflow-y: auto;
+    background: #050208;
+    transition: opacity 0.7s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .invite.is-leaving {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .invite-bg {
+    position: fixed;
+    inset: -12%;
+    pointer-events: none;
+    background:
+      radial-gradient(38% 42% at 50% 44%, rgba(126, 34, 206, 0.32), transparent 70%),
+      radial-gradient(30% 34% at 26% 22%, rgba(232, 121, 249, 0.16), transparent 72%),
+      radial-gradient(32% 36% at 76% 72%, rgba(88, 28, 135, 0.30), transparent 72%);
+    filter: blur(12px);
+    animation: inviteAmbient 14s ease-in-out infinite alternate;
+  }
+
+  .invite::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(75% 75% at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.55) 100%);
+  }
+
+  @keyframes inviteAmbient {
+    from { transform: scale(1); opacity: 0.9; }
+    to { transform: scale(1.08) translateY(-1.5%); opacity: 1; }
+  }
+
+  .invite-particles {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .invite-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(216, 180, 254, 0.65) 45%, rgba(216, 180, 254, 0) 72%);
+    opacity: 0;
+    animation: inviteDrift var(--dur) linear var(--delay) infinite;
+    will-change: transform, opacity;
+  }
+
+  @keyframes inviteDrift {
+    0% { transform: translate3d(0, 10vh, 0) scale(0.55); opacity: 0; }
+    12% { opacity: var(--peak); }
+    78% { opacity: var(--peak); }
+    100% { transform: translate3d(var(--dx), calc(-1 * var(--rise)), 0) scale(1.05); opacity: 0; }
+  }
+
+  .invite-panel {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(880px, 100%);
+    text-align: center;
+  }
+
+  .invite-heart {
+    width: clamp(34px, 5.2vw, 52px);
+    margin-bottom: clamp(14px, 2.6vh, 26px);
+    filter: drop-shadow(0 0 10px rgba(192, 132, 252, 0.65))
+            drop-shadow(0 0 28px rgba(232, 121, 249, 0.35));
+    animation: inviteHeartPulse 3.8s ease-in-out infinite;
+  }
+
+  .invite-heart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @keyframes inviteHeartPulse {
+    0%, 100% { transform: scale(1); opacity: 0.85; }
+    50% { transform: scale(1.07); opacity: 1; }
+  }
+
+  .invite-title {
+    max-width: none;
+    margin: 0;
+    font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    font-size: clamp(1.5rem, 3.4vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1.22;
+    letter-spacing: 0.045em;
+    background: linear-gradient(180deg, #fbf4ff 0%, #e3ccff 42%, #b98cff 72%, #9b6bff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.30));
+  }
+
+  .invite-nowrap {
+    white-space: nowrap;
+  }
+
+  .invite-actions {
+    --inv-w: clamp(96px, 16vw, 168px);
+    --inv-h: clamp(46px, 6vw, 56px);
+    --inv-fs: clamp(0.92rem, 1.2vw, 1.02rem);
+    --inv-gap: clamp(12px, 2vw, 24px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--inv-gap);
+    margin-top: clamp(26px, 4.6vh, 46px);
+  }
+
+  .invite-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--inv-w);
+    height: var(--inv-h);
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: var(--inv-fs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition:
+      width 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+      height 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+      font-size 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+      padding 0.4s ease,
+      margin 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+      border-width 0.4s ease,
+      opacity 0.4s ease,
+      transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.3s ease,
+      background-color 0.3s ease,
+      color 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .invite-btn:focus-visible {
+    outline: 2px solid rgba(216, 180, 254, 0.9);
+    outline-offset: 4px;
+  }
+
+  .invite-btn--yes {
+    color: #fff;
+    background: linear-gradient(135deg, #7c3aed 0%, #a855f7 48%, #d946ef 100%);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow:
+      0 0 0 1px rgba(168, 85, 247, 0.15),
+      0 10px 30px -10px rgba(168, 85, 247, 0.75),
+      0 0 24px rgba(217, 70, 239, 0.25);
+    text-shadow: 0 1px 8px rgba(88, 28, 135, 0.6);
+  }
+
+  .invite-btn--yes:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow:
+      0 0 0 1px rgba(216, 180, 254, 0.35),
+      0 14px 38px -10px rgba(217, 70, 239, 0.8),
+      0 0 34px rgba(168, 85, 247, 0.4);
+  }
+
+  .invite-btn--yes:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .invite-btn--yes.is-big {
+    width: calc(var(--inv-w) * 3);
+    height: calc(var(--inv-h) * 3);
+    font-size: calc(var(--inv-fs) * 3);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.16),
+      0 18px 60px -12px rgba(217, 70, 239, 0.8),
+      0 0 46px rgba(168, 85, 247, 0.45);
+  }
+
+  .invite-btn--no {
+    color: #e6d7ff;
+    background: rgba(148, 90, 255, 0.08);
+    border-color: rgba(196, 160, 255, 0.42);
+    box-shadow: inset 0 0 18px rgba(148, 90, 255, 0.08);
+  }
+
+  .invite-btn--no:hover {
+    background: rgba(168, 85, 247, 0.16);
+    border-color: rgba(220, 190, 255, 0.65);
+  }
+
+  .invite-btn--no:active {
+    transform: scale(0.96);
+  }
+
+  .invite-btn--no.is-small {
+    width: calc(var(--inv-w) * 0.58);
+    height: calc(var(--inv-h) * 0.72);
+    font-size: calc(var(--inv-fs) * 0.82);
+    transform: rotate(-5deg);
+    opacity: 0.9;
+  }
+
+  .invite-btn--no.is-gone {
+    width: 0;
+    height: 0;
+    padding: 0;
+    margin-left: calc(var(--inv-gap) * -1);
+    border-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.3) rotate(-14deg);
+    pointer-events: none;
+  }
+
+  .invite-note {
+    min-height: 1.4em;
+    margin: clamp(18px, 3vh, 28px) 0 0;
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: clamp(0.95rem, 1.35vw, 1.08rem);
+    letter-spacing: 0.02em;
+    color: #e9dbff;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.5s ease 0.05s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.05s;
+    text-shadow: 0 0 18px rgba(192, 132, 252, 0.45);
+  }
+
+  .invite-note.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .invite.is-yes .invite-panel {
+    animation: inviteConfirm 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes inviteConfirm {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.045); }
+    100% { transform: scale(1); }
+  }
+
+  .invite.is-yes .invite-heart {
+    animation: inviteHeartBurst 0.7s ease;
+  }
+
+  @keyframes inviteHeartBurst {
+    0% { transform: scale(1); }
+    45% {
+      transform: scale(1.28);
+      filter: drop-shadow(0 0 20px rgba(232, 121, 249, 0.9))
+              drop-shadow(0 0 44px rgba(168, 85, 247, 0.55));
+    }
+    100% { transform: scale(1); }
+  }
+
+  @media (max-height: 560px) {
+    .invite-heart { margin-bottom: 10px; }
+    .invite-actions { margin-top: 20px; }
+    .invite-note { margin-top: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .invite-bg,
+    .invite-heart,
+    .invite-particle {
+      animation: none;
+    }
+    .invite-btn,
+    .invite-note {
+      transition-duration: 0.01s;
+    }
+  }
