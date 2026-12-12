@@ -1,12 +1,8 @@
 // Canvas and WebGL context
 const TAU = Math.PI * 2;
 const cv = document.getElementById('gl');
-const sigEl = document.getElementById('signature');
 const gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true });
 const MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || Math.min(innerWidth, innerHeight) < 600;
-
-// The invitation gates the intro: introT stays at 0 until the YES button is clicked.
-let introStarted = false;
 
 // Deterministic randomness and shared math helpers
 let _s = 20261110;
@@ -66,16 +62,16 @@ function petalSurface(o) {
 
 // Flower and foliage colors
 const C = {
-  // Rich, slightly darker violet petal palette (geometry, texture and hair untouched)
-  crimson: [0.439, 0.125, 0.710],   // rich deep violet      #7020B5
-  pink: [0.582, 0.327, 0.810],      // natural mid violet
-  pale: [0.725, 0.529, 0.910],      // soft lavender         #B987E8
-  deep: [0.259, 0.063, 0.435],      // dark violet           #42106F
-  nectar: [0.640, 0.440, 0.860],    // muted lavender throat
-  backPink: [0.420, 0.170, 0.640],  // shaded violet petal back
-  backGreen: [0.320, 0.100, 0.500], // deeper violet petal back
-  wiltY: [0.540, 0.340, 0.740],     // muted violet wilt
-  wiltP: [0.380, 0.180, 0.550],     // dark violet wilt
+  // Pink petal palette, from deep rose shadows to pale blush highlights.
+  crimson: [0.76, 0.14, 0.37],
+  pink: [0.94, 0.32, 0.55],
+  pale: [1.00, 0.68, 0.79],
+  deep: [0.42, 0.035, 0.15],
+  nectar: [0.92, 0.42, 0.56],
+  backPink: [0.55, 0.11, 0.27],
+  backGreen: [0.38, 0.065, 0.20],
+  wiltY: [0.68, 0.26, 0.41],
+  wiltP: [0.42, 0.07, 0.23],
   leafD: [0.10, 0.26, 0.08], leafL: [0.32, 0.52, 0.18],
 };
 
@@ -352,25 +348,25 @@ void main(){
   vec3 col = vec3(0.0);
   float d = length(p - vec2(0.0, 0.05));
 
-  // Smooth purple-to-black vertical transition.
+  // Smooth rose-to-black vertical transition.
   float v = clamp((p.y + 0.75) / 1.5, 0.0, 1.0);
-  col += mix(vec3(0.020, 0.006, 0.036), vec3(0.002, 0.001, 0.006), smoothstep(0.0, 0.95, v)) * uGlow;
+  col += mix(vec3(0.030, 0.004, 0.018), vec3(0.003, 0.001, 0.004), smoothstep(0.0, 0.95, v)) * uGlow;
 
-  // Atmospheric magenta / deep purple glow behind the lily.
-  col += vec3(0.28, 0.050, 0.40) * glow(p, vec2(-0.10, 0.20), 0.72) * 0.22 * pulse * uGlow;
-  col += vec3(0.52, 0.10, 0.38) * glow(p, vec2( 0.16, 0.05), 0.42) * 0.19 * pulse2 * uGlow;
-  col += vec3(0.66, 0.18, 0.46) * glow(p, vec2(-0.02, 0.16), 0.26) * 0.16 * pulse3 * uGlow;
+  // Soft rose and hot-pink light behind the lily.
+  col += vec3(0.42, 0.035, 0.13) * glow(p, vec2(-0.10, 0.20), 0.72) * 0.22 * pulse * uGlow;
+  col += vec3(0.62, 0.075, 0.24) * glow(p, vec2( 0.16, 0.05), 0.42) * 0.19 * pulse2 * uGlow;
+  col += vec3(0.78, 0.16, 0.34) * glow(p, vec2(-0.02, 0.16), 0.26) * 0.16 * pulse3 * uGlow;
 
   // Very soft drifting nebula texture for cinematic depth.
   float n = fbm(p * 1.7 + vec2(uT * 0.008, -uT * 0.006));
-  col += vec3(0.16, 0.03, 0.22) * n * 0.08 * glow(p, vec2(0.0, 0.10), 0.80) * uGlow;
+  col += vec3(0.22, 0.025, 0.085) * n * 0.08 * glow(p, vec2(0.0, 0.10), 0.80) * uGlow;
 
   // Intro: gentle expanding light pulse (1.5 - 3.0 s).
   float pt = clamp((uIntro - 1.5) / 1.5, 0.0, 1.0);
   float pulseR = mix(0.10, 0.92, 1.0 - pow(1.0 - pt, 2.0));
   float pulseW = 0.05 + 0.07 * pt;
   float pulseRing = exp(-pow((d - pulseR) / pulseW, 2.0)) * pow(1.0 - pt, 1.6);
-  col += vec3(0.72, 0.34, 0.95) * pulseRing * 0.20 * uHalo;
+  col += vec3(1.00, 0.34, 0.58) * pulseRing * 0.20 * uHalo;
 
   // Subtle circular energy halo that forms behind the flower (1.6 - 3.0 s).
   float form = smoothstep(1.6, 3.0, uIntro);
@@ -380,19 +376,19 @@ void main(){
   float ringBW = mix(0.10, 0.18, form);
   float ring  = exp(-pow((d - ringR) / ringRW, 2.0));
   float ringB = exp(-pow((d - ringBR) / ringBW, 2.0));
-  col += vec3(0.85, 0.40, 0.75) * ring *
+  col += vec3(1.00, 0.42, 0.62) * ring *
          (0.060 + 0.018 * sin(uT * 0.45)) * (0.85 + 0.15 * sin(uT * 0.6 + d * 7.0)) * uHalo;
-  col += vec3(0.35, 0.12, 0.55) * ringB * 0.028 * (0.8 + 0.2 * sin(uT * 0.3 + 2.0)) * uHalo;
+  col += vec3(0.58, 0.10, 0.27) * ringB * 0.028 * (0.8 + 0.2 * sin(uT * 0.3 + 2.0)) * uHalo;
 
   // Soft vertical light sweep through the center (3.0 - 4.5 s).
   float sw = clamp((uIntro - 3.0) / 1.5, 0.0, 1.0);
   float swX = mix(-0.55, 0.55, smoothstep(0.0, 1.0, sw));
   float beam = exp(-pow((p.x - swX) / 0.18, 2.0)) * sin(3.14159265 * sw);
-  col += vec3(0.62, 0.38, 0.92) * beam * 0.16 * (0.35 + 0.65 * uGlow);
+  col += vec3(1.00, 0.52, 0.69) * beam * 0.16 * (0.35 + 0.65 * uGlow);
 
   // Faint rising mist anchored to the bottom.
   float mist = smoothstep(0.15, 0.55, -p.y);
-  col += vec3(0.06, 0.015, 0.10) * mist * 0.45 * (0.7 + 0.3 * sin(uT * 0.2)) * uGlow;
+  col += vec3(0.10, 0.012, 0.035) * mist * 0.45 * (0.7 + 0.3 * sin(uT * 0.2)) * uGlow;
 
   // Cinematic vignette keeps the frame predominantly black at the edges.
   col *= 1.0 - 0.62 * smoothstep(0.45, 1.25, length(p));
@@ -534,6 +530,74 @@ function drawEnvironment(time, intro, asp) {
   gl.drawArrays(gl.POINTS, 0, PARTS.length / 10);
 }
 
+// A softly glowing Hello Kitty cutout drifting among the background lights.
+const kittyImage = document.getElementById('kittyTexture');
+const kittyProg = envProgram(`
+attribute vec2 aQuad;
+uniform vec2 uOffset, uScale;
+varying vec2 vUv;
+void main(){
+  vUv = aQuad * 0.5 + 0.5;
+  gl_Position = vec4(aQuad * uScale + uOffset, 0.0, 1.0);
+}`, `
+precision mediump float;
+uniform sampler2D uTex;
+uniform float uOpacity;
+varying vec2 vUv;
+void main(){
+  vec4 icon = texture2D(uTex, vUv);
+  float r = length((vUv - 0.5) * vec2(1.0, 1.1));
+  float halo = exp(-r * r * 9.0) * 0.16;
+  vec3 rose = vec3(1.0, 0.22, 0.48);
+  vec3 color = mix(rose, icon.rgb, smoothstep(0.0, 0.10, icon.a));
+  gl_FragColor = vec4(color, max(icon.a, halo) * uOpacity);
+}`);
+const kittyLoc = { aQuad: gl.getAttribLocation(kittyProg, 'aQuad') };
+const kittyU = {
+  uOffset: gl.getUniformLocation(kittyProg, 'uOffset'),
+  uScale: gl.getUniformLocation(kittyProg, 'uScale'),
+  uTex: gl.getUniformLocation(kittyProg, 'uTex'),
+  uOpacity: gl.getUniformLocation(kittyProg, 'uOpacity'),
+};
+const kittyTex = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, kittyTex);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+function uploadKittyTexture() {
+  if (!kittyImage.complete || !kittyImage.naturalWidth) return;
+  gl.bindTexture(gl.TEXTURE_2D, kittyTex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, kittyImage);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+}
+kittyImage.addEventListener('load', uploadKittyTexture);
+uploadKittyTexture();
+
+function drawKitty(time) {
+  if (!kittyImage.complete || !kittyImage.naturalWidth) return;
+  const height = Math.min(cv.height * 0.18, cv.width * 0.34);
+  const width = height * 512 / 420;
+  gl.disable(gl.DEPTH_TEST);
+  gl.depthMask(false);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.useProgram(kittyProg);
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+  gl.enableVertexAttribArray(kittyLoc.aQuad);
+  gl.vertexAttribPointer(kittyLoc.aQuad, 2, gl.FLOAT, false, 0, 0);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, kittyTex);
+  gl.uniform1i(kittyU.uTex, 0);
+  gl.uniform2f(kittyU.uOffset, 0.66 + Math.sin(time * 0.16) * 0.025, 0.22 + Math.cos(time * 0.13) * 0.025);
+  gl.uniform2f(kittyU.uScale, width / cv.width, height / cv.height);
+  gl.uniform1f(kittyU.uOpacity, 0.52 + Math.sin(time * 0.55) * 0.04);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
 // ---------------------------------------------------------------------------
 // Intro-only offscreen compositing for a smooth, quick lily reveal.
 // The flower is rendered as usual into a texture, then composited with a
@@ -613,11 +677,11 @@ function drawLilyComposite(reveal) {
 // ---------------------------------------------------------------------------
 
 const GLOW_SPOTS = [
-  [-0.52, 0.80,  0.00, 0.46, 0.13, 0.82, 0.54, 1.00],
-  [ 0.52, 0.18,  0.28, 0.48, 0.41, 0.86, 0.58, 1.00],
-  [-0.60,-0.85,  0.12, 0.44, 0.67, 0.76, 0.48, 0.98],
-  [ 0.78,-0.80, -0.10, 0.42, 0.29, 0.80, 0.52, 0.96],
-  [ 0.34, 1.20, -0.30, 0.30, 0.83, 0.72, 0.46, 0.88],
+  [-0.52, 0.80,  0.00, 0.46, 1.00, 0.40, 0.61, 1.00],
+  [ 0.52, 0.18,  0.28, 0.48, 1.00, 0.56, 0.70, 1.00],
+  [-0.60,-0.85,  0.12, 0.44, 1.00, 0.38, 0.57, 0.98],
+  [ 0.78,-0.80, -0.10, 0.42, 1.00, 0.48, 0.62, 0.96],
+  [ 0.34, 1.20, -0.30, 0.30, 1.00, 0.66, 0.77, 0.88],
 ];
 
 const GLOW_VS = `
@@ -697,88 +761,18 @@ addEventListener('resize', resize); resize();
 
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 addEventListener('pointermove', e => { mouse.tx = e.clientX / W * 2 - 1; mouse.ty = e.clientY / H * 2 - 1; });
-let paused = false, t = 0, introT = 0, last = performance.now(), sigLast = -1;
+let paused = false, t = 0, introT = 0, last = performance.now();
 addEventListener('keydown', e => {
-  if (e.key !== ' ' || !introStarted) return;
+  if (e.key !== ' ') return;
   if (e.target && e.target.closest && e.target.closest('button')) return;
   paused = !paused;
   e.preventDefault();
 });
 
-// ---------------------------------------------------------------------------
-// Invitation screen: gates the intro until the question is accepted.
-// ---------------------------------------------------------------------------
-const invite = document.getElementById('invite');
-const yesBtn = document.getElementById('yesBtn');
-const noBtn = document.getElementById('noBtn');
-const inviteNote = document.getElementById('inviteNote');
-const inviteParticles = document.getElementById('inviteParticles');
-let inviteLeaving = false, noCount = 0;
-
-if (inviteParticles) {
-  const tints = [
-    'radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(226,196,255,.7) 42%, rgba(226,196,255,0) 72%)',
-    'radial-gradient(circle, rgba(255,225,255,.95) 0%, rgba(232,121,249,.65) 42%, rgba(232,121,249,0) 72%)',
-    'radial-gradient(circle, rgba(255,240,214,.95) 0%, rgba(251,211,141,.6) 42%, rgba(251,211,141,0) 72%)',
-  ];
-  for (let i = 0; i < 36; i++) {
-    const p = document.createElement('span');
-    const size = 2 + Math.random() * 3.4;
-    p.className = 'invite-particle';
-    p.style.left = (Math.random() * 100).toFixed(2) + '%';
-    p.style.top = (Math.random() * 100).toFixed(2) + '%';
-    p.style.width = size.toFixed(2) + 'px';
-    p.style.height = size.toFixed(2) + 'px';
-    p.style.background = tints[i % tints.length];
-    p.style.setProperty('--dur', (9 + Math.random() * 10).toFixed(2) + 's');
-    p.style.setProperty('--delay', (-Math.random() * 19).toFixed(2) + 's');
-    p.style.setProperty('--dx', ((Math.random() - 0.5) * 70).toFixed(1) + 'px');
-    p.style.setProperty('--rise', (28 + Math.random() * 46).toFixed(1) + 'vh');
-    p.style.setProperty('--peak', (0.3 + Math.random() * 0.5).toFixed(2));
-    inviteParticles.appendChild(p);
-  }
-}
-
-if (yesBtn && invite) {
-  yesBtn.addEventListener('click', () => {
-    if (inviteLeaving) return;
-    inviteLeaving = true;
-    yesBtn.disabled = true;
-    if (noBtn) noBtn.disabled = true;
-    invite.classList.add('is-yes');
-    setTimeout(() => {
-      invite.classList.add('is-leaving');
-      setTimeout(() => {
-        introStarted = true;
-        invite.remove();
-      }, 740);
-    }, 400);
-  });
-}
-
-if (noBtn) {
-  noBtn.addEventListener('click', () => {
-    if (inviteLeaving || noCount >= 3) return;
-    noCount++;
-    if (noCount === 1) {
-      yesBtn.classList.add('is-big');
-    } else if (noCount === 2) {
-      noBtn.classList.add('is-small');
-    } else {
-      noBtn.classList.add('is-gone');
-      noBtn.disabled = true;
-      if (inviteNote) {
-        inviteNote.textContent = "Hehe, there's only one choice left! ><";
-        inviteNote.classList.add('is-visible');
-      }
-    }
-  });
-}
-
 function frameLoop(now) {
   const realDt = (now - last) / 1000; last = now;
   const dt = Math.min(0.05, realDt);
-  if (!paused && introStarted) { t += dt; introT += Math.min(0.5, realDt); }
+  if (!paused) { t += dt; introT += Math.min(0.5, realDt); }
   mouse.x += (mouse.tx - mouse.x) * 0.05; mouse.y += (mouse.ty - mouse.y) * 0.05;
   const ay = Math.sin(t * 0.23) * 0.10 + mouse.x * 0.28, ax = Math.sin(t * 0.17 + 1) * 0.04 + mouse.y * 0.16;
   const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
@@ -788,12 +782,12 @@ function frameLoop(now) {
   const reveal = smooth(6.0, 6.2, introT);
   const glowIntensity = smooth(6.0, 6.2, introT) * (1 - smooth(6.9, 9.4, introT));
   const glowExpand = smooth(6.0, 9.4, introT);
-  if (sigEl && reveal !== sigLast) { sigLast = reveal; sigEl.style.opacity = reveal; }
   gl.depthMask(true);   // must be on, or the depth buffer is never cleared
   gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
   // Environment (background glow, halo, drifting particles) behind the lily.
   drawEnvironment(t, introT, asp);
+  drawKitty(t);
 
   if (reveal > 0) {
     const useFBO = reveal < 1 && ensureLilyTarget();

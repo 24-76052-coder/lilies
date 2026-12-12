@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 420" fill="none">
+  <g stroke="#08060a" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M78 344C65 316 63 275 70 238L88 187C74 177 73 165 91 159C93 137 98 108 108 81C115 61 130 56 152 61C181 67 211 83 236 96L314 94C326 63 346 43 371 43C398 43 416 64 427 91C451 79 474 76 487 87C499 98 497 128 486 156L470 207C482 247 478 298 462 331C437 375 379 393 273 394C174 394 109 378 78 344Z" fill="#fffdfd" stroke-width="19"/>
+    <path d="M331 104C326 70 346 39 375 35C401 32 419 53 432 82L448 119L411 148C389 165 355 158 339 139C330 128 327 116 331 104Z" fill="#f6b6d1" stroke-width="17"/>
+    <path d="M414 91L469 76C487 71 499 81 501 99L507 135L473 154C453 165 430 153 421 135" fill="#f6b6d1" stroke-width="17"/>
+    <ellipse cx="433" cy="123" rx="22" ry="21" fill="#f6b6d1" stroke-width="15"/>
+    <path d="M353 111C358 98 371 94 381 100" stroke-width="9"/>
+    <ellipse cx="181" cy="280" rx="13" ry="21" fill="#08060a" stroke="none"/>
+    <ellipse cx="367" cy="280" rx="13" ry="21" fill="#08060a" stroke="none"/>
+    <path d="M259 306C270 296 292 297 300 309C306 318 299 331 280 334C261 333 253 319 259 306Z" fill="#ffc94f" stroke-width="8"/>
+    <path d="M76 265L24 258M75 285L18 292M83 306L36 326M465 254L510 245M469 276L514 280M461 301L504 321" stroke-width="10"/>
+  </g>
+</svg>
